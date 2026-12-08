@@ -1,16 +1,18 @@
 ---
+import type { Locale } from '../lib/locale';
 interface Props {
+  locale: Locale;
   id: string;
   si: string;
   en: string;
   tinted?: boolean;
 }
 
-const { id, si, en, tinted = false } = Astro.props;
+const { id, si, en, tinted = false, locale } = Astro.props;
 ---
 <section id={id} aria-labelledby={`${id}-heading`} class:list={['section', { tinted }]}>
   <div class="container narrow">
-    <h2 id={`${id}-heading`}>{si} <span lang="en">{en}</span></h2>
+    <h2 id={`${id}-heading`}>{locale === 'en' ? en : si}</h2>
     <slot />
   </div>
 </section>

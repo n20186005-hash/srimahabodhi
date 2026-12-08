@@ -1,0 +1,10 @@
+---
+import { localPath } from '../lib/locale';
+import type { Locale } from '../lib/locale';
+const { path, locale } = Astro.props as { path: string; locale: Locale };
+const target = locale === 'en' ? 'si' : 'en';
+---
+<a class="language-switch" href={localPath(path, target)} hreflang={target} lang={target}>{target === 'en' ? 'English' : 'සිංහල'}</a>
+<style>
+  .language-switch { display: inline-block; white-space: nowrap; padding: .25rem .55rem; border: 1px solid currentColor; border-radius: .375rem; }
+</style>

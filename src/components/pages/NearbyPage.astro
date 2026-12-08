@@ -1,0 +1,48 @@
+---
+import NearbyLayout from '../NearbyLayout.astro';
+import SacredWalkLink from '../SacredWalkLink.astro';
+import { districts, places } from '../../data/nearby';
+import { localPath } from '../../lib/locale';
+import type { Locale } from '../../lib/locale';
+
+const { locale } = Astro.props as { locale: Locale };
+const isEn = locale === "en";
+
+const title = isEn ? 'Places to Visit near Jaya Sri Maha Bodhi' : 'ජය ශ්‍රී මහා බෝධිය අවට ස්ථාන';
+const description = isEn ? 'Explore the sacred city, Mihintale and day trips from Anuradhapura.' : 'අනුරාධපුර පූජා නගරය, මිහින්තලේ සහ අවට දින චාරිකා සඳහා මාර්ගෝපදේශය.';
+const site = Astro.site ?? new URL('https://srimahabodhi.com');
+const groups = Object.entries(districts).map(([key, [si, en]]) => ({
+  key, si, en, places: places.filter((place) => place.district === key),
+}));
+const schema = [{
+  '@type': 'ItemList',
+  itemListElement: places.map((place, index) => ({
+    '@type': 'ListItem', position: index + 1, name: isEn ? place.en : place.si, url: new URL(localPath(place.href, locale), site).href,
+  })),
+}];
+---
+<NearbyLayout {locale} {title} {description} path="/nearby/" {schema}>
+  <section class="hero">
+    <div class="container hero-copy">
+      <p class="eyebrow">{isEn ? "Anuradhapura, Sri Lanka" : "අනුරාධපුර, ශ්‍රී ලංකාව"}</p>
+      <h1>{isEn ? "Places to visit near Jaya Sri Maha Bodhi" : "ජය ශ්‍රී මහා බෝධිය අවට ස්ථාන"}</h1>
+      <p>{isEn ? "Start with the sacred sites near the Bodhi tree, then set aside time for the northern ruins, the reservoirs or Mihintale. The day trips are separate drives." : "බෝධිය අසල පූජා ස්ථානවලින් පටන් ගෙන උතුරු නටබුන්, වැව් හෝ මිහින්තලේ සඳහා වෙනම කාලය තබන්න. දින චාරිකා සඳහා වෙනම රථ ගමන් සැලසුම් කරන්න."}</p>
+      <SacredWalkLink {locale} />
+    </div>
+  </section>
+  {groups.map((group, index) => (
+    <section id={group.key} class:list={['section', { tinted: index % 2 === 1 }]}>
+      <div class="container">
+        <h2>{isEn ? group.en : group.si}</h2>
+        <div class="cards">
+          {group.places.map((place) => (
+            <article class="card panel">
+              <h3><a href={localPath(place.href, locale)}>{isEn ? place.en : place.si}</a></h3>
+              <p>{isEn ? place.aboutEn : place.aboutSi}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+</NearbyLayout>

@@ -1,0 +1,5 @@
+---
+import { alternateLinks } from '../lib/locale';
+const { path, site } = Astro.props as { path: string; site: URL };
+---
+{alternateLinks(path, site).map(({ language, href }) => <link rel="alternate" hreflang={language} {href} />)}

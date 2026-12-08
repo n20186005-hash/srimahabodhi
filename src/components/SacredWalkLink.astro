@@ -1,11 +1,14 @@
 ---
 import { sacredWalkPath } from '../data/sacred-city-walk';
 
+import { localPath } from '../lib/locale';
+import type { Locale } from '../lib/locale';
 interface Props {
+  locale: Locale;
   stop?: string;
 }
 
-const { stop } = Astro.props;
+const { stop, locale } = Astro.props;
 const href = stop ? `${sacredWalkPath}#${stop}` : sacredWalkPath;
 ---
-<p><a href={href}>පූජා නගරයේ අර්ධ දින පා ගමන <span lang="en">Sacred City half-day walk</span></a></p>
+<p><a href={localPath(href, locale)}>{locale === 'en' ? 'Sacred City half-day walk' : 'පූජා නගරයේ අර්ධ දින පා ගමන'}</a></p>

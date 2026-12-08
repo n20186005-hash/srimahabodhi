@@ -8,9 +8,14 @@ export default {
       url.port = '';
       return Response.redirect(url.toString(), 301);
     }
-    const errorRoute = ['/404', '/404/', '/404.html'].includes(url.pathname);
-    if (errorRoute) url.pathname = '/404';
-    const response = await env.ASSETS.fetch(errorRoute ? new Request(url, request) : request);
+    const english = url.pathname === '/en' || url.pathname.startsWith('/en/');
+    const errorRoute = /^(?:\/en)?\/404(?:\.html)?\/?$/.test(url.pathname);
+    const errorPage = () => env.ASSETS.fetch(new URL(english ? '/en/404/' : '/404', url));
+    let response = errorRoute ? await errorPage() : await env.ASSETS.fetch(request);
+    if (!errorRoute && english && response.status === 404 && request.method === 'GET') {
+      const localized = await errorPage();
+      if (localized.ok) response = new Response(localized.body, { status: 404, headers: localized.headers });
+    }
     if (response.status === 404 || errorRoute) {
       const headers = new Headers(response.headers);
       headers.set('X-Robots-Tag', 'noindex');

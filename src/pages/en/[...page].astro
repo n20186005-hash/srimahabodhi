@@ -1,0 +1,18 @@
+---
+import NearbyPage from '../../components/pages/NearbyPage.astro';
+import PlacePage from '../../components/pages/PlacePage.astro';
+import WalkPage from '../../components/pages/WalkPage.astro';
+import { places } from '../../data/nearby';
+import { sacredWalkPath } from '../../data/sacred-city-walk';
+export function getStaticPaths() {
+  return [
+    { params: { page: 'nearby' }, props: { kind: 'nearby' as const } },
+    { params: { page: sacredWalkPath.slice(1, -1) }, props: { kind: 'walk' as const } },
+    ...places.map((place) => ({ params: { page: `nearby/${place.slug}` }, props: { kind: 'place' as const, place } })),
+  ];
+}
+const props = Astro.props;
+---
+{props.kind === 'nearby' && <NearbyPage locale="en" />}
+{props.kind === 'walk' && <WalkPage locale="en" />}
+{props.kind === 'place' && <PlacePage locale="en" place={props.place} />}

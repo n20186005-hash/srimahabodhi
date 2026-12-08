@@ -1,0 +1,27 @@
+---
+import '../styles/global.css';
+import LanguageSwitch from './LanguageSwitch.astro';
+import { localPath } from '../lib/locale';
+import type { Locale } from '../lib/locale';
+const { locale } = Astro.props as { locale: Locale };
+const isEn = locale === 'en';
+const title = isEn ? 'Page not found' : 'පිටුව හමු නොවීය';
+---
+<!doctype html>
+<html lang={locale}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{title}</title>
+  <meta name="robots" content="noindex,follow" />
+</head>
+<body>
+  <main class="container section narrow">
+    <p class="eyebrow">404</p>
+    <h1>{title}</h1>
+    <p>{isEn ? 'There is no page at this address. Check the link or return to the guide.' : 'මෙම ලිපිනයේ පිටුවක් නැත. සබැඳිය පරීක්ෂා කරන්න හෝ මාර්ගෝපදේශයට ආපසු යන්න.'}</p>
+    <a class="button" href={localPath('/', locale)}>{isEn ? 'Return to the guide' : 'මාර්ගෝපදේශයට'}</a>
+    <LanguageSwitch path="/404/" {locale} />
+  </main>
+</body>
+</html>

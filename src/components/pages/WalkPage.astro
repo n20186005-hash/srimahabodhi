@@ -1,0 +1,71 @@
+---
+import NearbyLayout from '../NearbyLayout.astro';
+import { sacredWalkMap, sacredWalkPath, sacredWalkStops } from '../../data/sacred-city-walk';
+import { localPath } from '../../lib/locale';
+import type { Locale } from '../../lib/locale';
+
+const { locale } = Astro.props as { locale: Locale };
+const isEn = locale === "en";
+
+const title = isEn ? 'Anuradhapura Sacred City Half-Day Walk' : 'අනුරාධපුර පූජා නගරයේ අර්ධ දින පා ගමන';
+const description = isEn ? 'Walk from Jaya Sri Maha Bodhi to Thuparamaya via Lovamahapaya and Ruwanwelisaya, with entrances and suggested stop times.' : 'ජය ශ්‍රී මහා බෝධියේ සිට ලෝවාමහාපාය හා රුවන්වැලි සෑය හරහා ථූපාරාමය දක්වා පා ගමන, පිවිසුම් හා නැවතුම් වේලාවන් සමඟ.';
+const site = Astro.site ?? new URL('https://srimahabodhi.com');
+const url = new URL(localPath(sacredWalkPath, locale), site).href;
+const photo = { url: '/images/nearby/ruwanwelisaya.webp' };
+const schema = [{
+  '@type': 'WebPage', url, name: title, description, inLanguage: locale,
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListOrder: 'https://schema.org/ItemListOrderAscending',
+    itemListElement: sacredWalkStops.map((stop, index) => ({
+      '@type': 'ListItem', position: index + 1, url: new URL(localPath(stop.href, locale), site).href, name: isEn ? stop.en : stop.si,
+    })),
+  },
+}, {
+  '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Jaya Sri Maha Bodhi', item: new URL(localPath("/", locale), site).href },
+    { '@type': 'ListItem', position: 2, name: 'Nearby', item: new URL(localPath('/nearby/', locale), site).href },
+    { '@type': 'ListItem', position: 3, name: 'Sacred City Half-Day Walk', item: url },
+  ],
+}];
+---
+<NearbyLayout {locale} {title} {description} path={sacredWalkPath} {photo} {schema}>
+  <section class="hero">
+    <img src={photo.url} width="960" height="720" alt={isEn ? "Ruwanwelisaya in Anuradhapura" : "අනුරාධපුර රුවන්වැලි සෑය"} fetchpriority="high" />
+    <div class="hero-shade"></div>
+    <div class="container hero-copy">
+      <p class="eyebrow">{isEn ? "Anuradhapura" : "අනුරාධපුර"}</p>
+      <h1>{isEn ? "Anuradhapura Sacred City Half-Day Walk" : "අනුරාධපුර පූජා නගරයේ අර්ධ දින පා ගමන"}</h1>
+      <p>{isEn ? "Start at Jaya Sri Maha Bodhi, pass the Brazen Palace and Ruwanwelisaya, and finish at Thuparamaya. Allow 2–3 hours including the stops and short breaks." : "ජය ශ්‍රී මහා බෝධියෙන් අරඹා ලෝවාමහාපාය හා රුවන්වැලි සෑය හරහා ථූපාරාමයෙන් අවසන් කරන්න. නැවතුම් සහ කෙටි විවේක ඇතුළුව පැය 2–3ක් වෙන් කරන්න."}</p>
+      <div class="actions"><a class="button" href={sacredWalkMap}>{isEn ? "Walking directions ↗" : "පා ගමනේ සිතියම"}</a></div>
+    </div>
+  </section>
+  <section class="section" id="plan">
+    <div class="container narrow">
+      <h2>{isEn ? "If you are short on time" : "කාලය අඩු නම්"}</h2>
+      <ul class="list-disc pl-6">
+        <li class="mb-4">{isEn ? "With 60 minutes, prioritise the Bodhi precinct. If the queue is short, pass the pillars of Lovamahapaya and continue as far as the outer court at Ruwanwelisaya." : "විනාඩි 60ක් නම් බෝධියට මුල් තැන දෙන්න. පෝලිම කෙටි නම් ලෝවාමහාපාය පසුකර රුවන්වැලි සෑයේ පිටත මළුව දක්වා යන්න."}</li>
+        <li class="mb-4">{isEn ? "With 90 minutes, give the Bodhi precinct and Ruwanwelisaya most of your time. View the Brazen Palace from the path and save Thuparamaya for another visit if you are running late." : "විනාඩි 90ක් නම් බෝධිය සහ රුවන්වැලි සෑය සඳහා කාලය තබා ලෝවාමහාපාය ගමන් මාර්ගයෙන් බලන්න. වේලාව අවසන් වෙමින් තිබේ නම් ථූපාරාමය පසුවට තබන්න."}</li>
+      </ul>
+      <h2>{isEn ? "Before setting out" : "ගමන ආරම්භ කිරීමට පෙර"}</h2>
+      <p>{isEn ? "Start in the morning and bring water and socks. Cover shoulders and knees and follow posted footwear rules. On Poya days, leave extra time for queues." : "උදෑසන පිටත් වී ජලය හා මේස් රැගෙන යන්න. උරහිස් හා දණ වසා, පාවහන් පිළිබඳ දැන්වීම් පිළිපදින්න. පෝය දිනවල පෝලිමට අමතර කාලයක් තබන්න."}</p>
+    </div>
+  </section>
+  <section class="section tinted" id="stops">
+    <div class="container narrow">
+      <h2>{isEn ? "The four stops in order" : "පා ගමනේ නැවතුම්"}</h2>
+      <ol class="list-decimal pl-6">
+        {sacredWalkStops.map((stop) => (
+          <li id={stop.slug} class="card panel mb-6">
+            <h3>{isEn ? stop.en : stop.si}</h3>
+            <p><strong>{isEn ? <Fragment>{stop.minutes} minutes</Fragment> : <Fragment>විනාඩි {stop.minutes}</Fragment>}</strong></p>
+            <p>{isEn ? stop.accessEn : stop.accessSi}</p>
+            <p>{isEn ? stop.visitEn : stop.visitSi}</p>
+            <a href={localPath(stop.href, locale)}>{isEn ? "Site guide" : "ස්ථාන මාර්ගෝපදේශය"}</a> · <a href={stop.map}>{isEn ? "Stop map ↗" : "ස්ථාන සිතියම"}</a>
+          </li>
+        ))}
+      </ol>
+      <p><a href="https://www.srilanka.travel/buddhist-places/attractions">{isEn ? "Sri Lanka Tourism: Buddhist sites ↗" : "ශ්‍රී ලංකාවේ බෞද්ධ ස්ථාන"}</a></p>
+    </div>
+  </section>
+</NearbyLayout>
