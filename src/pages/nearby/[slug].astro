@@ -1,5 +1,8 @@
 ---
 import NearbyLayout from '../../components/NearbyLayout.astro';
+import { guides } from '../../data/nearby-guide';
+import extraPhotos from '../../data/nearby-extra-photos.json';
+import { stewardship } from '../../data/nearby-stewardship';
 import SacredWalkLink from '../../components/SacredWalkLink.astro';
 import { sacredWalkStops } from '../../data/sacred-city-walk';
 import { districts, places, ratingAccessDate } from '../../data/nearby';
@@ -10,6 +13,10 @@ export function getStaticPaths() {
 }
 
 const { place } = Astro.props as { place: Place };
+const guide = guides[place.slug];
+if (!guide) throw new Error(`Missing visitor guide for ${place.slug}`);
+const manager = stewardship(place);
+const extraPhoto = extraPhotos[place.slug as keyof typeof extraPhotos];
 const walkStop = sacredWalkStops.find((stop) => stop.slug === place.slug);
 const [districtSi, districtEn] = districts[place.district];
 const connections = places.filter((other) => other.district === place.district && other.slug !== place.slug);
@@ -33,31 +40,13 @@ const related = routePartners[place.slug]?.flatMap((slug) => places.filter((othe
 const ccf = 'https://ccf.gov.lk/heritage-sites/anuradhapura/';
 const tourism = 'https://www.srilanka.travel/buddhist-places/attractions';
 const unesco = 'https://whc.unesco.org/en/list/200/';
-const archaeology = 'https://archaeology.gov.lk/';
 const ccfTickets = 'https://ccf.gov.lk/vsl/tickets.html';
-const irrigation = 'https://www.irrigation.gov.lk/web/index.php?id=59&itemid=168&lang=en&option=com_content&view=article';
-const CCFMonuments = ['jetavanaramaya', 'abhayagiri', 'abhayagiri-museum'];
-const localReservoirs = ['tissa-wewa', 'basawakkulama', 'nuwara-wewa', 'nachchaduwa-wewa'];
 const ratingLabel = place.rating && `${place.rating.score.toFixed(1)}/5 · ${place.rating.count.toLocaleString('en-LK')}`;
 const museumNotice = 'https://archaeology.gov.lk/index.php/updates/news/anuradhapura-archaeological-museum-temporarily-closed';
 const source = place.slug === 'abhayagiri-museum'
   ? 'https://ccf.gov.lk/museums/abhayagiriya-museum/'
   : place.slug === 'anuradhapura-archaeological-museum' ? museumNotice
     : place.district === 'day' || place.district === 'east' ? tourism : ccf;
-const authority = place.slug === 'abhayagiri-museum'
-  ? ['කෞතුකාගාරය මධ්‍යම සංස්කෘතික අරමුදලට අයත් වේ.', 'The museum is operated by the Central Cultural Fund.']
-  : place.slug === 'anuradhapura-archaeological-museum'
-    ? ['කෞතුකාගාර තොරතුරු සඳහා පුරාවිද්‍යා දෙපාර්තමේන්තුව අමතන්න.', 'For museum visitor information, contact the Department of Archaeology.']
-    : CCFMonuments.includes(place.slug)
-      ? ['සංරක්ෂණ හා නරඹන්නන්ගේ තොරතුරු සඳහා මධ්‍යම සංස්කෘතික අරමුදල බලන්න.', 'The Central Cultural Fund provides conservation and visitor information for this monument.']
-      : localReservoirs.includes(place.slug)
-        ? ['වැව වාරිමාර්ග දෙපාර්තමේන්තුවේ අනුරාධපුර කලාපයට අයත් වේ.', 'This reservoir is listed in the Department of Irrigation’s Anuradhapura region.']
-        : {
-      temple: ['ප්‍රවේශය හා වන්දනා කටයුතු සඳහා විහාර පිවිසුමේ උපදෙස් පිළිපදින්න.', 'Follow the shrine’s entrance notices for access and worship.'],
-      ruins: ['පුරාවිද්‍යා ස්මාරක හා සංරක්ෂණ තොරතුරු සඳහා පුරාවිද්‍යා දෙපාර්තමේන්තුව බලන්න.', 'Consult the Department of Archaeology for monument and conservation information.'],
-      museum: ['කෞතුකාගාර පිවිසුමේ උපදෙස් බලන්න.', 'Use the museum entrance for visitor information.'],
-      water: ['බැම්මේ දැන්වීම් සහ වාරිමාර්ග සීමා පිළිපදින්න.', 'Follow signs on the bund and observe irrigation access restrictions.'],
-    }[place.type];
 const open = place.slug === 'anuradhapura-archaeological-museum'
   ? ['2026 අගෝස්තු 28 දින පුරාවිද්‍යා දෙපාර්තමේන්තුව නඩත්තු කටයුතු සඳහා කෞතුකාගාරය තාවකාලිකව වසා දැමූ බව නිවේදනය කළේය. නැවත විවෘත කරන දිනය දෙපාර්තමේන්තුවේ දැන්වීම්වලින් බලන්න.',
      'The Department of Archaeology announced a temporary closure for maintenance on 28 August 2026. Check its notices for the reopening date.']
@@ -92,10 +81,12 @@ const stay = place.district === 'day'
 const duration = [`විනාඩි ${place.minutes}ක් පමණ වෙන් කරන්න.`, `Allow about ${place.minutes} minutes on site.`];
 const faq = [
   ['කොපමණ කාලයක් වෙන් කළ යුතුද?', 'How long should I allow?', ...duration],
-  ['මෙහි ළඟා වන්නේ කෙසේද?', 'How do I get there?', ...travel],
+  ['මෙහි ළඟා වන්නේ කෙසේද?', 'Which approach should I use?', ...guide.arrival],
   ['කොයි වේලාවේ යා යුතුද?', 'When should I visit?', ...open],
   ['ප්‍රවේශ පත්‍ර ගන්නේ කොහෙන්ද?', 'Where do I check admission?', ...tickets],
   ['පළමුව බැලිය යුත්තේ කුමක්ද?', 'What should I look for first?', place.walkSi, place.walkEn],
+  ['ඡායාරූපයකට සුදුසු තැන කුමක්ද?', 'Where should I stand for a photograph?', ...guide.photo],
+  ['මෙය රැකබලා ගන්නේ කවුද?', 'Who is responsible for the site?', manager.si, manager.en],
 ];
 const title = `${place.si} | ${place.en} Visitor Guide`;
 const description = `${place.aboutSi} ${place.aboutEn}`;
@@ -125,28 +116,33 @@ const schema = [
       {place.rating && <p><a href={place.rating.source}>★ {ratingLabel} · Google Reviews</a></p>}
       <div class="actions">
         <a class="button" href="#visit">ගමන සැලසුම් කරන්න / Plan a visit</a>
-        <a class="button secondary" href={place.map}>Google Maps ↗</a>
+        <a class="button secondary" href={place.map}>සිතියමේ බලන්න / Google Maps ↗</a>
       </div>
     </div>
   </section>
   <section class="section" id="visit">
     <div class="container split">
       <div class="prose">
-        <h2>ස්ථානය ගැන <span lang="en">About the site</span></h2>
+        <h2>{place.si} ගැන <span lang="en">About {place.en}</span></h2>
+        <div class="card panel mb-6">
+          <h3>කළමනාකරණය <span lang="en">Site management</span></h3>
+          <p>{manager.si}</p><p lang="en">{manager.en}</p>
+          <h3>ඉතිහාසය හා සැලැස්ම <span lang="en">History and design</span></h3>
+          <p>{guide.context[0]}</p><p lang="en">{guide.context[1]}</p>
+          <a href={manager.source}>කළමනාකරණ මූලාශ්‍රය / Management source ↗</a>
+        </div>
+        <h3>බැලිය යුතු දේ <span lang="en">What to look for</span></h3>
         <p>{place.walkSi}</p><p lang="en">{place.walkEn}</p>
         {place.slug === 'anuradhapura-archaeological-museum' && (
           <div class="notice"><p>{open[0]}</p><p lang="en">{open[1]}</p><a href={museumNotice}>වසා දැමීමේ නිවේදනය / Closure notice ↗</a></div>
         )}
         {walkStop && <SacredWalkLink stop={walkStop.slug} />}
-        <h3>කළමනාකරණය හා ප්‍රවේශ උපදෙස් <span lang="en">Management and access</span></h3>
-        <p>{authority[0]}</p><p lang="en">{authority[1]}</p>
-        {place.type === 'ruins' && <a href={archaeology}>පුරාවිද්‍යා දෙපාර්තමේන්තුව / Department of Archaeology ↗</a>}
-        {place.type === 'water' && <a href={irrigation}>වාරිමාර්ග දෙපාර්තමේන්තුව / Irrigation Department ↗</a>}
+
       </div>
       <div class="card panel">
         <h2>මූලික තොරතුරු <span lang="en">Visitor information</span></h2>
         <dl>
-          <dt>ස්ථානය / Area</dt><dd>{districtSi}<span lang="en">{place.locality}, Sri Lanka</span></dd>
+          <dt>ස්ථානය / Location</dt><dd>{districtSi}<span lang="en">{place.locality}, Sri Lanka</span></dd>
           <dt>යෝජිත කාලය / Suggested time</dt><dd>{duration[0]}<span lang="en">{duration[1]}</span></dd>
           <dt>විවෘත වේලාව / Opening guidance</dt><dd>{open[0]}<span lang="en">{open[1]}</span></dd>
           <dt>ප්‍රවේශ ගාස්තු / Admission</dt><dd>{tickets[0]}<span lang="en">{tickets[1]}</span>
@@ -159,18 +155,23 @@ const schema = [
   <section class="section tinted">
     <div class="container narrow">
       <h2>ගමන් මාර්ගය <span lang="en">Getting there and visiting</span></h2>
+      <h3>පිවිසුම හා රථයෙන් බැසීම <span lang="en">Entrance and drop-off</span></h3>
+      <p>{guide.arrival[0]}</p><p lang="en">{guide.arrival[1]}</p>
+      <h3>යෝජිත ගමන් පිළිවෙළ <span lang="en">Suggested route on site</span></h3>
       <ol class="list-decimal pl-6">
         <li class="mb-4">{travel[0]} <p lang="en">{travel[1]}</p></li>
         <li class="mb-4">{place.walkSi} <p lang="en">{place.walkEn}</p></li>
         <li class="mb-4">{conduct[0]} <p lang="en">{conduct[1]}</p></li>
       </ol>
+      <h3>ඡායාරූප ගන්නා තැන <span lang="en">Photo viewpoint</span></h3>
+      <p>{guide.photo[0]}</p><p lang="en">{guide.photo[1]}</p>
       <a class="button" href={place.map}>{place.si} සිතියම <span lang="en">Map of {place.en} ↗</span></a>
     </div>
   </section>
   {place.photo && (
     <section class="section">
       <div class="container narrow">
-        <h2>ඡායාරූපය <span lang="en">Site photograph</span></h2>
+        <h2>ස්ථානයේ ඡායාරූප <span lang="en">Site photography</span></h2>
         <figure class="card">
           <img src={place.photo.url} width={place.photo.width} height={place.photo.height} loading="lazy" decoding="async" alt={place.si} />
           <figcaption>{place.si}
@@ -178,6 +179,12 @@ const schema = [
             <span lang="en">{place.en} · <a href={place.photo.source}>{place.photo.author || 'Wikimedia Commons'}</a>{place.photo.license && ` · ${place.photo.license}`}</span>
           </figcaption>
         </figure>
+        {extraPhoto && (
+          <figure class="card">
+            <img src={extraPhoto.url} width={extraPhoto.width} height={extraPhoto.height} loading="lazy" decoding="async" alt={extraPhoto.captionSi} />
+            <figcaption>{extraPhoto.captionSi}<span lang="en">{extraPhoto.captionEn} · <a href={extraPhoto.source}>Wikimedia Commons</a></span></figcaption>
+          </figure>
+        )}
       </div>
     </section>
   )}
@@ -207,6 +214,7 @@ const schema = [
       </ul>
       <h2 class="mt-8">මූලාශ්‍ර <span lang="en">Visitor and heritage resources</span></h2>
       <ul class="source-list">
+        {guide.source && guide.source !== source && <li><a href={guide.source}>ස්ථානය පිළිබඳ වැඩිදුර කියවීම / Further reading about this site ↗</a></li>}
         <li><a href={source}>{source === tourism ? 'ශ්‍රී ලංකා සංචාරක මණ්ඩලය / Sri Lanka Tourism' : source === museumNotice ? 'පුරාවිද්‍යා දෙපාර්තමේන්තුව / Department of Archaeology' : 'මධ්‍යම සංස්කෘතික අරමුදල / Central Cultural Fund'}</a></li>
         <li><a href={unesco}>යුනෙස්කෝ ලෝක උරුමය / UNESCO Sacred City of Anuradhapura</a></li>
       </ul>

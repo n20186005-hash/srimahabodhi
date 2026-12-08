@@ -1,0 +1,32 @@
+{
+  "jetavanaramaya": {
+    "url": "/images/nearby/jetavanaramaya-detail.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Jetavanaramaya_Stupa_profile.jpg",
+    "author": "",
+    "license": "",
+    "width": 960,
+    "height": 701,
+    "captionSi": "පියගැට, මළුව සහ ජේතවන ස්තූපයේ ගඩොල් සිරුර",
+    "captionEn": "Approach steps, courtyard and brick dome at Jetavanaramaya"
+  },
+  "vessagiriya": {
+    "url": "/images/nearby/vessagiriya-detail.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Drip_Ledge%2C_Vessagiri_080.jpg",
+    "author": "",
+    "license": "",
+    "width": 960,
+    "height": 720,
+    "captionSi": "වෙස්සගිරියේ ලෙනක් මත කැපූ වැසි දිය කටාරම",
+    "captionEn": "Rainwater drip ledge cut above a rock shelter at Vessagiriya"
+  },
+  "isurumuniya": {
+    "url": "/images/nearby/isurumuniya-detail.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Bathing_Elephants_of_Isurumuniya.jpg",
+    "author": "",
+    "license": "",
+    "width": 960,
+    "height": 720,
+    "captionSi": "පොකුණ අසල ගලේ කැටයම් කළ ඇත් රූප",
+    "captionEn": "Elephants carved into the rock beside the Isurumuniya pond"
+  }
+}

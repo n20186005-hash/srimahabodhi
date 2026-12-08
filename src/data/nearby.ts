@@ -168,7 +168,7 @@ const rows: Row[] = [
   'වනාන්තරය තුළ ගල් මංපෙත්, උස් වේදිකා සහ පැරණි ආරාම ගොඩනැගිලි පදනම් දැකිය හැකිය.',
   'Stone paths, raised platforms and monastic foundations survive in a forest setting.',
   'පහළ නටබුන්වලින් පටන් ගෙන ගල් මාර්ගය ඔස්සේ වේදිකා වෙත යන්න. පිවිසුමට ආපසු එන කාලය වෙන් කරන්න.',
-  'Start with the lower ruins and follow the stone path to the platforms, allowing enough time to walk back to the entrance.','Ritigala'],
+  'Start with the lower ruins and follow the stone path to the platforms, allowing enough time to walk back to the entrance.','Ritigala, Anuradhapura District'],
  ['thanthirimale','තන්තිරිමලේ','Thanthirimale Raja Maha Viharaya','day','temple',60,
   'ගල් තලාව පුරා විහිදෙන තන්තිරිමලේ පරිශ්‍රයේ බෝධිය සහ පර්වතයට කැටයම් කළ බුද්ධ රූප දැකිය හැකිය.',
   'Thanthirimale spreads across a rock plateau with a Bodhi tree and rock-carved Buddha figures.',
@@ -182,6 +182,24 @@ const rows: Row[] = [
 ];
 
 const mapNames: Record<string, string> = {
+  'lovamahapaya': 'Lovamahapaya Brazen Palace',
+  'thuparamaya': 'Thuparamaya Stupa',
+  'jetavanaramaya': 'Jetavanaramaya Stupa',
+  'isurumuniya': 'Isurumuniya Temple',
+  'abhayagiri-museum': 'Abhayagiriya Museum Mahatissa Faxian Cultural Complex',
+  'kuttam-pokuna': 'Kuttam Pokuna Twin Ponds Abhayagiri',
+  'samadhi-buddha': 'Samadhi Buddha Statue Abhayagiri',
+  'ratnaprasada': 'Ratnaprasada Guardstone Abhayagiri',
+  'lankaramaya': 'Lankaramaya Stupa',
+  'eth-pokuna': 'Eth Pokuna Elephant Pond Abhayagiri',
+  'kiribath-vehera': 'Kiribath Vehera Archaeological Site',
+  'ranmasu-uyana': 'Ranmasu Uyana Royal Goldfish Park',
+  'basawakkulama': 'Basawakkulama Tank Abhaya Wewa',
+  'nuwara-wewa': 'Nuwara Wewa Reservoir',
+  'kaludiya-pokuna': 'Kaludiya Pokuna Archaeological Site',
+  'rajagiri-lena': 'Rajagiri Lena Caves',
+  'ritigala': 'Ritigala Archaeological Site Forest Monastery',
+  'sasseruwa': 'Reswehera Sesseruwa Rajamaha Viharaya',
   'ruwanwelisaya': 'Ruwanweli Maha Seya',
   'abhayagiri': 'Abhayagiriya Stupa',
   'mahasena-moonstone': 'Mahasena Palace Moonstone Sandakada Pahana',
@@ -217,10 +235,11 @@ export const ratingAccessDate = '2026-12-08';
 export const places = rows.map(([slug, si, en, district, type, minutes, aboutSi, aboutEn, walkSi, walkEn, locality]) => {
   const [, , defaultLocality] = districts[district];
   const area = locality ?? defaultLocality;
+  const mapLocality = slug === 'sasseruwa' ? 'Alutwewa' : area;
   const photo = (photoData as Record<string, { url: string; source: string; author: string; license: string; width: number; height: number }>)[slug];
   return {
     slug, si, en, district, type, minutes, aboutSi, aboutEn, walkSi, walkEn, locality: area, photo, rating: ratings[slug],
-    map: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${mapNames[slug] ?? en}, ${area}, Sri Lanka`)}`,
+    map: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${mapNames[slug] ?? en}, ${mapLocality}, Sri Lanka`)}`,
     href: `/nearby/${slug}/`,
   };
 });
