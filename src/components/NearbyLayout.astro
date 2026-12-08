@@ -1,0 +1,57 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  photo?: { url: string };
+  schema: object[];
+}
+
+const { title, description, path, photo, schema } = Astro.props;
+const site = Astro.site ?? new URL('https://srimahabodhi.com');
+const canonical = new URL(path, site).href;
+const image = photo && new URL(photo.url, site).href;
+const structuredData = JSON.stringify({ '@context': 'https://schema.org', '@graph': schema }).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="theme-color" content="#293d2d" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:locale" content="si_LK" />
+  <meta property="og:locale:alternate" content="en_GB" />
+  {image && <meta property="og:image" content={image} />}
+  <script type="application/ld+json" is:inline set:html={structuredData} />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-HXM22WWPKP"></script>
+  <script is:inline>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-HXM22WWPKP');</script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">ප්‍රධාන අන්තර්ගතය / Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">ජය ශ්‍රී මහා බෝධිය <span lang="en">Independent visitor guide</span></a>
+      <a href="/nearby/">අවට ස්ථාන <span lang="en">Nearby</span></a>
+    </div>
+  </header>
+  <main id="main"><slot /></main>
+  <footer>
+    <div class="container">
+      <p>ස්වාධීන, ලාභ නොලබන සංචාරක හා අධ්‍යාපනික තොරතුරු මාර්ගෝපදේශයකි. නිල පරිශ්‍ර වෙබ් අඩවියක් නොවේ.</p>
+      <p lang="en">Independent nonprofit tourism and educational information guide. Not the official temple website.</p>
+      <a href="/#sources">මූලාශ්‍ර / Sources</a> · <a href="/#privacy">පෞද්ගලිකත්වය / Privacy</a> · <a href="#top">ඉහළට / Back to top</a>
+    </div>
+  </footer>
+</body>
+</html>
