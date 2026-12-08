@@ -1,0 +1,16 @@
+---
+interface Props {
+  id: string;
+  si: string;
+  en: string;
+  tinted?: boolean;
+}
+
+const { id, si, en, tinted = false } = Astro.props;
+---
+<section id={id} aria-labelledby={`${id}-heading`} class:list={['section', { tinted }]}>
+  <div class="container narrow">
+    <h2 id={`${id}-heading`}>{si} <span lang="en">{en}</span></h2>
+    <slot />
+  </div>
+</section>

@@ -1,5 +1,7 @@
 ---
 import NearbyLayout from '../../components/NearbyLayout.astro';
+import VisitSection from '../../components/VisitSection.astro';
+import { visitDetails, localNames, lookCloser, ccfPrices, ccfBooking, museumNotice, templeHours } from '../../data/nearby-visit';
 import { guides } from '../../data/nearby-guide';
 import extraPhotos from '../../data/nearby-extra-photos.json';
 import { stewardship } from '../../data/nearby-stewardship';
@@ -16,6 +18,7 @@ const { place } = Astro.props as { place: Place };
 const guide = guides[place.slug];
 if (!guide) throw new Error(`Missing visitor guide for ${place.slug}`);
 const manager = stewardship(place);
+const visit = visitDetails(place);
 const extraPhoto = extraPhotos[place.slug as keyof typeof extraPhotos];
 const walkStop = sacredWalkStops.find((stop) => stop.slug === place.slug);
 const [districtSi, districtEn] = districts[place.district];
@@ -41,13 +44,18 @@ const ccf = 'https://ccf.gov.lk/heritage-sites/anuradhapura/';
 const tourism = 'https://www.srilanka.travel/buddhist-places/attractions';
 const unesco = 'https://whc.unesco.org/en/list/200/';
 const ccfTickets = 'https://ccf.gov.lk/vsl/tickets.html';
+const priceSummary = visit.circuit || visit.paidRitigala
+  ? visit.paidRitigala ? ['විදේශ සංචාරක ගාස්තුව USD 6', 'Foreign visitor ticket USD 6'] : ['විදේශ චාරිකා ප්‍රවේශ පත්‍රය USD 30', 'Foreign circuit ticket USD 30']
+  : visit.closure ? ['නැවත විවෘත වූ පසු', 'After reopening']
+    : visit.publicPath ? ['පොදු මාර්ගයෙන් නරඹන්න', 'View from the public path']
+      : place.type === 'water' ? ['වැව් ඉවුරේ සංචාරය', 'Shore visit']
+        : ['පිවිසුමේ උපදෙස් බලන්න', 'See entrance information'];
 const ratingLabel = place.rating && `${place.rating.score.toFixed(1)}/5 · ${place.rating.count.toLocaleString('en-LK')}`;
-const museumNotice = 'https://archaeology.gov.lk/index.php/updates/news/anuradhapura-archaeological-museum-temporarily-closed';
 const source = place.slug === 'abhayagiri-museum'
   ? 'https://ccf.gov.lk/museums/abhayagiriya-museum/'
   : place.slug === 'anuradhapura-archaeological-museum' ? museumNotice
     : place.district === 'day' || place.district === 'east' ? tourism : ccf;
-const open = place.slug === 'anuradhapura-archaeological-museum'
+const open = visit.closure
   ? ['2026 අගෝස්තු 28 දින පුරාවිද්‍යා දෙපාර්තමේන්තුව නඩත්තු කටයුතු සඳහා කෞතුකාගාරය තාවකාලිකව වසා දැමූ බව නිවේදනය කළේය. නැවත විවෘත කරන දිනය දෙපාර්තමේන්තුවේ දැන්වීම්වලින් බලන්න.',
      'The Department of Archaeology announced a temporary closure for maintenance on 28 August 2026. Check its notices for the reopening date.']
   : {
@@ -56,7 +64,11 @@ const open = place.slug === 'anuradhapura-archaeological-museum'
   museum: ['ගමනට පෙර කෞතුකාගාරයේ එදින විවෘත වේලාව බලන්න.', 'Check the museum’s opening times for the day before setting out.'],
   water: ['වැව් ඉවුර දිවා කාලයේ බලන්න. බැම්මේ ගමන් සීමා පිළිපදින්න.', 'Visit the shore in daylight and obey access restrictions on the bund.'],
 }[place.type];
-const tickets = {
+const tickets = visit.closure
+  ? ['නැවත විවෘත කිරීමේ දැන්වීම පළ වූ පසු ප්‍රවේශය සැලසුම් කරන්න.', 'Plan admission after the Department posts the museum’s reopening.']
+  : visit.publicPath
+    ? ['පොදු මාර්ගයෙන් කණු පේළි නරඹන්න. මාර්ගයෙන් කරන මෙම කෙටි නැවතුමට ප්‍රවේශ පත්‍රයක් අවශ්‍ය නැත.', 'View the pillars from the public path. No ticket is needed for this roadside stop.']
+    : {
   temple: ['ගාස්තු හා පූජා පරිත්‍යාග සඳහා විහාර පිවිසුමේ උපදෙස් බලන්න.', 'Check admission and donation arrangements at the temple entrance.'],
   ruins: ['පුරාවිද්‍යා චාරිකා ප්‍රවේශ පත්‍රය මිලදී ගැනීමට පෙර මෙම ස්ථානය එයට ඇතුළත්දැයි ප්‍රවේශ කවුළුවෙන් විමසන්න.', 'Before buying an archaeological circuit pass, ask the ticket office whether it covers this site.'],
   museum: ['කෞතුකාගාර ප්‍රවේශය හා චාරිකා ප්‍රවේශ පත්‍ර පිළිබඳ ප්‍රවේශ කවුළුවෙන් විමසන්න.', 'Ask the museum desk about admission and circuit ticket coverage.'],
@@ -75,26 +87,43 @@ const conduct = {
   museum: ['ඡායාරූප ගැනීමට පෙර ප්‍රදර්ශන ශාලාවේ උපදෙස් බලන්න.', 'Check gallery rules before taking photographs.'],
   water: ['බැම්මේ ගමන් කරන රථ ගැන සැලකිලිමත් වන්න. ජලයට බැසීමෙන් වළකින්න.', 'Watch for traffic on the bund and stay out of the water.'],
 }[place.type];
-const stay = place.district === 'day'
-  ? ['අනුරාධපුරයේ නවාතැන් ගෙන උදෑසන රථයෙන් පිටත් වන්න.', 'Use Anuradhapura as a base and leave by road in the morning.']
-  : ['පූජා නගරය සඳහා උදෑසන ගමන් සැලසුම් කර අනුරාධපුරයේ නවාතැන් ගන්න.', 'Base yourself in Anuradhapura for an early start in the Sacred City.'];
+const stay = {
+  sacred: ['උදෑසන වන්දනාව සඳහා පූජා නගරයට ළඟ නවාතැනක් තෝරන්න. දුම්රිය හෝ බස් සම්බන්ධතා ප්‍රමුඛ නම් අනුරාධපුර නගරය තෝරන්න.', 'Stay near the Sacred City for an early start on foot. Choose Anuradhapura town when onward rail or bus travel matters more.'],
+  north: ['අනුරාධපුරයේ නවාතැන් ගෙන උතුරු නටබුන් සඳහා පිටත්වීමේ හා ආපසු පැමිණීමේ වේලාව රියදුරු සමඟ සලසන්න.', 'Stay in Anuradhapura and arrange a morning drop-off and return pickup for the northern ruins.'],
+  water: ['උදෑසන වැව හෝ උයන බලන්න අවශ්‍ය නම් එම පැත්තේ නවාතැනක් තෝරන්න. ආහාර හා ප්‍රවාහනය සඳහා අනුරාධපුර නගරය පහසු පදනමකි.', 'Choose accommodation on the reservoir side for an early shore or garden visit. Anuradhapura town is a practical base for meals and onward transport.'],
+  east: ['මිහින්තලේ අවට උදෑසන ආරම්භයක් සඳහා එහි නවාතැන් සලසන්න. පූජා නගරයත් එකම ගමනේ බලන්නේ නම් අනුරාධපුරයේ නවතින්න.', 'Stay near Mihintale for an early start in the east. Base yourself in Anuradhapura if the Sacred City is also on your itinerary.'],
+  day: ['අනුරාධපුරයේ නවාතැන් ගෙන උදෑසන රථයෙන් පිටත් වන්න. නගරයෙන් පිට නැවතුම් කිහිපයක් නම් ආපසු වේලාව කලින් සලසන්න.', 'Use Anuradhapura as a base and leave by road in the morning. Agree on a return time if you are linking several stops outside the city.'],
+}[place.district];
+const locality: [string, string] = [
+  `${localNames[place.locality] ?? districtSi}, ශ්‍රී ලංකාව`,
+  [visit.address, place.locality, 'Sri Lanka'].filter(Boolean).join(', '),
+];
+const arrivalFromTown = ['අනුරාධපුර දුම්රිය ස්ථානයෙන් හෝ ඔබේ නවාතැනෙන් ත්‍රිරෝද රථයකට ස්ථානයේ නම පෙන්වන්න. පිටත චාරිකාවලදී ආපසු රථය කලින් සලසන්න.', 'From Anuradhapura railway station or your accommodation, show the driver the exact site name. For stops outside town, arrange return transport before setting out.'];
+const nextStop = related[0];
+const nextPlan = nextStop && [
+  `ගමන දිගු කිරීමට ${nextStop.si} වෙනම නැවතුමක් ලෙස එක් කරන්න.`,
+  `To extend the visit, make ${nextStop.en} a separate stop.`,
+];
 const duration = [`විනාඩි ${place.minutes}ක් පමණ වෙන් කරන්න.`, `Allow about ${place.minutes} minutes on site.`];
 const faq = [
   ['කොපමණ කාලයක් වෙන් කළ යුතුද?', 'How long should I allow?', ...duration],
   ['මෙහි ළඟා වන්නේ කෙසේද?', 'Which approach should I use?', ...guide.arrival],
-  ['කොයි වේලාවේ යා යුතුද?', 'When should I visit?', ...open],
+  ['කොයි වේලාවේ යා යුතුද?', 'When should I visit?', ...(place.slug === 'ruwanwelisaya' ? visit.hours : open)],
   ['ප්‍රවේශ පත්‍ර ගන්නේ කොහෙන්ද?', 'Where do I check admission?', ...tickets],
   ['පළමුව බැලිය යුත්තේ කුමක්ද?', 'What should I look for first?', place.walkSi, place.walkEn],
   ['ඡායාරූපයකට සුදුසු තැන කුමක්ද?', 'Where should I stand for a photograph?', ...guide.photo],
   ['මෙය රැකබලා ගන්නේ කවුද?', 'Who is responsible for the site?', manager.si, manager.en],
+  ['කාලය අඩු නම් මුල් තැන දිය යුත්තේ කුමකටද?', 'What should I prioritise if time is short?', ...visit.priority],
+  ['පැමිණීමට පෙර සූදානම් වන්නේ කෙසේද?', 'How should I prepare for this stop?', ...conduct],
+  ...(nextPlan ? [['මෙයින් පසු කොතැනට යා හැකිද?', 'What can I visit afterwards?', ...nextPlan]] : []),
 ];
 const title = `${place.si} | ${place.en} Visitor Guide`;
-const description = `${place.aboutSi} ${place.aboutEn}`;
+const description = `${place.aboutSi} ${place.en}: opening guidance, admission, approach and suggested route in ${place.locality}.`;
 const site = Astro.site ?? new URL('https://srimahabodhi.com');
 const url = new URL(place.href, site).href;
 const schema = [
   { '@type': place.type === 'museum' ? 'Museum' : 'TouristAttraction', '@id': url + '#place', name: place.en, alternateName: place.si,
-    url, description: place.aboutEn, address: { '@type': 'PostalAddress', addressLocality: place.locality, addressCountry: 'LK' },
+    url, description: place.aboutEn, address: { '@type': 'PostalAddress', addressLocality: place.locality, addressCountry: 'LK', ...(visit.address && { streetAddress: visit.address }) },
     hasMap: place.map, ...(place.photo && { image: new URL(place.photo.url, site).href }) },
   { '@type': 'WebPage', url, name: title, description, inLanguage: ['si', 'en'], about: { '@id': url + '#place' } },
   { '@type': 'BreadcrumbList', itemListElement: [
@@ -109,115 +138,160 @@ const schema = [
 ---
 <NearbyLayout {title} {description} path={place.href} photo={place.photo} {schema}>
   <section class="hero">
+    {place.photo && <img src={place.photo.url} width={place.photo.width} height={place.photo.height} alt={place.si} fetchpriority="high" />}
+    {place.photo && <div class="hero-shade"></div>}
     <div class="container hero-copy">
       <p class="eyebrow">{districtSi} · <span lang="en">{districtEn}</span></p>
       <h1>{place.si} <span lang="en">{place.en}</span></h1>
       <p>{place.aboutSi}</p><p lang="en">{place.aboutEn}</p>
-      {place.rating && <p><a href={place.rating.source}>★ {ratingLabel} · Google Reviews</a></p>}
+      <p>{visit.hours[0]} <span lang="en">{visit.hours[1]}</span></p>
+      {place.rating
+        ? <p><a href={place.rating.source}>★ {ratingLabel} · <span lang="en">Google Reviews</span></a></p>
+        : <p><a href={place.map}>නරඹන්නන්ගේ අදහස් <span lang="en">Visitor reviews on Google Maps ↗</span></a></p>}
       <div class="actions">
         <a class="button" href="#visit">ගමන සැලසුම් කරන්න / Plan a visit</a>
         <a class="button secondary" href={place.map}>සිතියමේ බලන්න / Google Maps ↗</a>
       </div>
     </div>
   </section>
-  <section class="section" id="visit">
-    <div class="container split">
-      <div class="prose">
-        <h2>{place.si} ගැන <span lang="en">About {place.en}</span></h2>
-        <div class="card panel mb-6">
-          <h3>කළමනාකරණය <span lang="en">Site management</span></h3>
-          <p>{manager.si}</p><p lang="en">{manager.en}</p>
-          <h3>ඉතිහාසය හා සැලැස්ම <span lang="en">History and design</span></h3>
-          <p>{guide.context[0]}</p><p lang="en">{guide.context[1]}</p>
-          <a href={manager.source}>කළමනාකරණ මූලාශ්‍රය / Management source ↗</a>
-        </div>
-        <h3>බැලිය යුතු දේ <span lang="en">What to look for</span></h3>
-        <p>{place.walkSi}</p><p lang="en">{place.walkEn}</p>
-        {place.slug === 'anuradhapura-archaeological-museum' && (
-          <div class="notice"><p>{open[0]}</p><p lang="en">{open[1]}</p><a href={museumNotice}>වසා දැමීමේ නිවේදනය / Closure notice ↗</a></div>
-        )}
-        {walkStop && <SacredWalkLink stop={walkStop.slug} />}
 
-      </div>
-      <div class="card panel">
-        <h2>මූලික තොරතුරු <span lang="en">Visitor information</span></h2>
-        <dl>
-          <dt>ස්ථානය / Location</dt><dd>{districtSi}<span lang="en">{place.locality}, Sri Lanka</span></dd>
-          <dt>යෝජිත කාලය / Suggested time</dt><dd>{duration[0]}<span lang="en">{duration[1]}</span></dd>
-          <dt>විවෘත වේලාව / Opening guidance</dt><dd>{open[0]}<span lang="en">{open[1]}</span></dd>
-          <dt>ප්‍රවේශ ගාස්තු / Admission</dt><dd>{tickets[0]}<span lang="en">{tickets[1]}</span>
-            {['sacred', 'north'].includes(place.district) && ['ruins', 'museum'].includes(place.type) && <a href={ccfTickets}>අරමුදලේ ගාස්තු / CCF ticket prices ↗</a>}
-          </dd>
-        </dl>
-      </div>
-    </div>
-  </section>
-  <section class="section tinted">
-    <div class="container narrow">
-      <h2>ගමන් මාර්ගය <span lang="en">Getting there and visiting</span></h2>
-      <h3>පිවිසුම හා රථයෙන් බැසීම <span lang="en">Entrance and drop-off</span></h3>
-      <p>{guide.arrival[0]}</p><p lang="en">{guide.arrival[1]}</p>
-      <h3>යෝජිත ගමන් පිළිවෙළ <span lang="en">Suggested route on site</span></h3>
-      <ol class="list-decimal pl-6">
-        <li class="mb-4">{travel[0]} <p lang="en">{travel[1]}</p></li>
-        <li class="mb-4">{place.walkSi} <p lang="en">{place.walkEn}</p></li>
-        <li class="mb-4">{conduct[0]} <p lang="en">{conduct[1]}</p></li>
-      </ol>
-      <h3>ඡායාරූප ගන්නා තැන <span lang="en">Photo viewpoint</span></h3>
-      <p>{guide.photo[0]}</p><p lang="en">{guide.photo[1]}</p>
-      <a class="button" href={place.map}>{place.si} සිතියම <span lang="en">Map of {place.en} ↗</span></a>
-    </div>
-  </section>
-  {place.photo && (
-    <section class="section">
-      <div class="container narrow">
-        <h2>ස්ථානයේ ඡායාරූප <span lang="en">Site photography</span></h2>
-        <figure class="card">
-          <img src={place.photo.url} width={place.photo.width} height={place.photo.height} loading="lazy" decoding="async" alt={place.si} />
-          <figcaption>{place.si}
-            {['rajagiri-lena', 'mahasena-moonstone'].includes(place.slug) && <span>ලේඛනාගාර ඡායාරූපය / Archival photograph</span>}
-            <span lang="en">{place.en} · <a href={place.photo.source}>{place.photo.author || 'Wikimedia Commons'}</a>{place.photo.license && ` · ${place.photo.license}`}</span>
-          </figcaption>
-        </figure>
-        {extraPhoto && (
-          <figure class="card">
-            <img src={extraPhoto.url} width={extraPhoto.width} height={extraPhoto.height} loading="lazy" decoding="async" alt={extraPhoto.captionSi} />
-            <figcaption>{extraPhoto.captionSi}<span lang="en">{extraPhoto.captionEn} · <a href={extraPhoto.source}>Wikimedia Commons</a></span></figcaption>
-          </figure>
-        )}
-      </div>
-    </section>
-  )}
-  <section class="section tinted">
-    <div class="container narrow">
-      <h2>නවාතැන් සහ නරඹන්නන්ගේ අදහස් <span lang="en">Where to stay and visitor reviews</span></h2>
-      <p>{stay[0]}</p><p lang="en">{stay[1]}</p>
-      {place.rating && (
-        <p><a href={place.rating.source}>Google · {ratingLabel} {place.rating.via !== 'Google Maps' && `(${place.rating.via})`}</a>
-          <span>{place.rating.count.toLocaleString('en-LK')} ඇගයීම් · මූලාශ්‍රය බැලූ දිනය <time datetime={ratingAccessDate}>{ratingAccessDate}</time></span>
-          <span lang="en">{place.rating.count.toLocaleString('en-LK')} reviews · Source accessed <time datetime={ratingAccessDate}>{ratingAccessDate}</time></span>
-        </p>
-      )}
-      <p><a href={place.map}>Google Maps හි නරඹන්නන්ගේ අදහස් / <span lang="en">Read visitor reviews for {place.en} on Google Maps ↗</span></a></p>
-    </div>
-  </section>
-  <section class="section">
-    <div class="container narrow">
-      <h2>නිතර අසන ප්‍රශ්න <span lang="en">Frequently asked questions</span></h2>
-      {faq.map(([qSi, qEn, aSi, aEn]) => (
-        <details class="faq"><summary>{qSi}<span lang="en">{qEn}</span></summary><p>{aSi}</p><p lang="en">{aEn}</p></details>
-      ))}
-      <h2>අවට ස්ථාන <span lang="en">More places in the area</span></h2>
-      <ul class="list-disc pl-6">
-        {related.map((other) => <li><a href={other.href}>{other.si} · <span lang="en">{other.en}</span></a></li>)}
-        <li><a href={`/nearby/#${place.district}`}>තවත් ස්ථාන / <span lang="en">More in {districtEn}</span></a></li>
-      </ul>
-      <h2 class="mt-8">මූලාශ්‍ර <span lang="en">Visitor and heritage resources</span></h2>
-      <ul class="source-list">
-        {guide.source && guide.source !== source && <li><a href={guide.source}>ස්ථානය පිළිබඳ වැඩිදුර කියවීම / Further reading about this site ↗</a></li>}
-        <li><a href={source}>{source === tourism ? 'ශ්‍රී ලංකා සංචාරක මණ්ඩලය / Sri Lanka Tourism' : source === museumNotice ? 'පුරාවිද්‍යා දෙපාර්තමේන්තුව / Department of Archaeology' : 'මධ්‍යම සංස්කෘතික අරමුදල / Central Cultural Fund'}</a></li>
-        <li><a href={unesco}>යුනෙස්කෝ ලෝක උරුමය / UNESCO Sacred City of Anuradhapura</a></li>
-      </ul>
-    </div>
-  </section>
+  <VisitSection id="visit" si="ස්ථානය නරඹන්න" en="Explore the site">
+    <p>{guide.context[0]}</p><p lang="en">{guide.context[1]}</p>
+    <h3>ගමන් උපදෙස් <span lang="en">Visit tips</span></h3>
+    <p>{duration[0]} {visit.priority[0]}</p><p lang="en">{duration[1]} {visit.priority[1]}</p>
+    <h3>බැලිය යුතු දේ <span lang="en">Site highlights</span></h3>
+    <p>{place.walkSi}</p><p lang="en">{place.walkEn}</p>
+    {walkStop && <SacredWalkLink stop={walkStop.slug} />}
+  </VisitSection>
+
+  <VisitSection id="about" si={`${place.si} ගැන`} en={`About ${place.en}`} tinted>
+    <h3>කළමනාකරණය <span lang="en">Site management</span></h3>
+    <p>{manager.si}</p><p lang="en">{manager.en}</p>
+    <a href={manager.source}>කළමනාකරණ මූලාශ්‍රය / Management source ↗</a>
+  </VisitSection>
+
+  <VisitSection id="visitor-info" si="මූලික තොරතුරු" en="Visitor information">
+    <table class="card">
+      <tbody>
+        <tr><th scope="row">ස්ථානය / Name</th><td>{place.si}<span lang="en">{place.en}</span></td></tr>
+        <tr><th scope="row">වර්ගය / Type</th><td>{visit.type[0]}<span lang="en">{visit.type[1]}</span></td></tr>
+        <tr><th scope="row">පිහිටීම / Location</th><td>{locality[0]}<span lang="en">{locality[1]}</span></td></tr>
+        <tr><th scope="row">යෝජිත කාලය / Suggested time</th><td>{duration[0]}<span lang="en">{duration[1]}</span></td></tr>
+        <tr><th scope="row">වේලාව / Visiting window</th><td>{visit.hours[0]}<span lang="en">{visit.hours[1]}</span></td></tr>
+        <tr><th scope="row">ප්‍රවේශය / Admission</th><td><a href="#tickets">{priceSummary[0]}<span lang="en">{priceSummary[1]}</span></a></td></tr>
+      </tbody>
+    </table>
+  </VisitSection>
+
+  <VisitSection id="hours" si="විවෘත වේලාව" en="Opening hours" tinted>
+    <p>{open[0]}</p><p lang="en">{open[1]}</p>
+    {visit.closure && <a href={museumNotice}>වසා දැමීමේ නිවේදනය / Closure notice ↗</a>}
+    {place.slug === 'ruwanwelisaya' && <p><a href={templeHours}>{visit.hours[0]} <span lang="en">{visit.hours[1]} ↗</span></a></p>}
+    {(visit.circuit || visit.paidRitigala) && (
+      <p>මධ්‍යම සංස්කෘතික අරමුදලේ උරුම ස්ථාන ප්‍රවේශ කවුළු දිනපතා 07:00–17:00.
+        <span lang="en">Central Cultural Fund heritage ticket counters are open daily from 07:00 to 17:00.</span>
+        <a href={ccfBooking}>අරමුදලේ ප්‍රවේශ පත්‍ර / CCF ticket information ↗</a>
+      </p>
+    )}
+  </VisitSection>
+
+  <VisitSection id="tickets" si="ප්‍රවේශ ගාස්තු" en="Admission and ticket prices">
+    <p>{tickets[0]}</p><p lang="en">{tickets[1]}</p>
+    {(visit.circuit || visit.paidRitigala) && (
+      <>
+        <p>{visit.paidRitigala ? 'රිටිගල' : 'අනුරාධපුර'} සඳහා අරමුදලේ විදේශ සංචාරක ගාස්තුව USD {visit.paidRitigala ? '6' : '30'} යි. වයස 6–12 සඳහා අර්ධ ප්‍රවේශ පත්‍රය USD {visit.paidRitigala ? '3' : '15'} යි. රුපියල් ගාස්තුව සඳහා වත්මන් මිල ලැයිස්තුව බලන්න.</p>
+        <p lang="en">The CCF lists foreign visitor tickets at USD {visit.paidRitigala ? '6 for Ritigala' : '30 for the Anuradhapura archaeological circuit'}, or USD {visit.paidRitigala ? '3' : '15'} for ages 6–12. Use the live tariff for the current rate in Sri Lankan rupees.</p>
+        <a href={ccfPrices}>වත්මන් ගාස්තු / Current CCF prices ↗</a> · <a href={ccfBooking}>මාර්ගගත ප්‍රවේශ පත්‍ර / CCF e-tickets ↗</a>
+      </>
+    )}
+    {['sacred', 'north'].includes(place.district) && ['ruins', 'museum'].includes(place.type) && <p><a href={ccfTickets}>අරමුදලේ ගාස්තු / CCF ticket guide ↗</a></p>}
+  </VisitSection>
+
+  <VisitSection id="transport" si="ගමන් පහසුකම්" en="Getting there" tinted>
+    <p>{travel[0]}</p><p lang="en">{travel[1]}</p>
+    <h3>පිවිසුම හා රථයෙන් බැසීම <span lang="en">Entrance and drop-off</span></h3>
+    <p>{guide.arrival[0]}</p><p lang="en">{guide.arrival[1]}</p>
+  </VisitSection>
+
+  <VisitSection id="highlights" si="ඉතිහාසය හා අත්දැකීම" en="History, architecture and what to experience">
+    {place.slug === 'abhayagiri-museum' && (
+      <p>1992 දී විවෘත කළ කෞතුකාගාර ගොඩනැගිල්ල පංචාවාස ආරාම සැලැස්ම අනුගමනය කරයි.
+        <span lang="en">Opened in 1992, the museum building follows a traditional Panchavasa monastery plan.</span>
+      </p>
+    )}
+    <p>{lookCloser[place.slug][0]}</p><p lang="en">{lookCloser[place.slug][1]}</p>
+    {nextStop && <p><a href={nextStop.href}>{nextStop.si} <span lang="en">{nextStop.en}</span></a></p>}
+  </VisitSection>
+
+  <VisitSection id="itinerary" si="යෝජිත ගමන් පිළිවෙළ" en="Suggested route on site" tinted>
+    <ol class="list-decimal pl-6">
+      <li class="mb-4">{guide.arrival[0]} <p lang="en">{guide.arrival[1]}</p></li>
+      <li class="mb-4">{visit.closure ? visit.priority[0] : place.walkSi} <p lang="en">{visit.closure ? visit.priority[1] : place.walkEn}</p></li>
+      {nextPlan && <li class="mb-4">{nextPlan[0]} <p lang="en">{nextPlan[1]}</p></li>}
+    </ol>
+  </VisitSection>
+
+  <VisitSection id="visitor-notes" si="නරඹන්නන් සඳහා උපදෙස්" en="Visitor notes">
+    <p>{conduct[0]}</p><p lang="en">{conduct[1]}</p>
+    {place.type === 'temple' && <p>පෝය දිනවල වන්දනා පෝලිම් සඳහා අමතර කාලය තබන්න.
+      <span lang="en">Allow extra time for pilgrim queues on Poya days.</span></p>}
+  </VisitSection>
+
+  <VisitSection id="photography" si="ඡායාරූප ගන්නා තැන" en="Photo viewpoint" tinted>
+    <p>{guide.photo[0]}</p><p lang="en">{guide.photo[1]}</p>
+    {place.photo && (
+      <figure class="card">
+        <img src={place.photo.url} width={place.photo.width} height={place.photo.height} loading="lazy" decoding="async" alt={place.si} />
+        <figcaption>{place.si}
+          {['rajagiri-lena', 'mahasena-moonstone'].includes(place.slug) && <span>ලේඛනාගාර ඡායාරූපය / Archival photograph</span>}
+          <span lang="en">{place.en} · <a href={place.photo.source}>{place.photo.author || 'Photo source'}</a>{place.photo.license && ` · ${place.photo.license}`}</span>
+        </figcaption>
+      </figure>
+    )}
+    {extraPhoto && (
+      <figure class="card">
+        <img src={extraPhoto.url} width={extraPhoto.width} height={extraPhoto.height} loading="lazy" decoding="async" alt={extraPhoto.captionSi} />
+        <figcaption>{extraPhoto.captionSi}<span lang="en">{extraPhoto.captionEn} · <a href={extraPhoto.source}>Wikimedia Commons</a></span></figcaption>
+      </figure>
+    )}
+  </VisitSection>
+
+  <VisitSection id="stay" si="නවාතැන්" en="Where to stay">
+    <p>{stay[0]}</p><p lang="en">{stay[1]}</p>
+  </VisitSection>
+
+  <VisitSection id="reviews" si="නරඹන්නන්ගේ අදහස්" en="Visitor reviews" tinted>
+    {place.rating && (
+      <p><a href={place.rating.source}>Google · {ratingLabel} {place.rating.via !== 'Google Maps' && `(${place.rating.via})`}</a>
+        <span>{place.rating.count.toLocaleString('en-LK')} ඇගයීම් · මූලාශ්‍රය බැලූ දිනය <time datetime={ratingAccessDate}>{ratingAccessDate}</time></span>
+        <span lang="en">{place.rating.count.toLocaleString('en-LK')} reviews · Source accessed <time datetime={ratingAccessDate}>{ratingAccessDate}</time></span>
+      </p>
+    )}
+    <p><a href={place.map}>Google Maps හි නරඹන්නන්ගේ අදහස් <span lang="en">Read visitor reviews for {place.en} on Google Maps ↗</span></a></p>
+  </VisitSection>
+
+  <VisitSection id="directions" si="ලිපිනය හා සිතියම" en="Directions, address and map">
+    <p>{place.si} · {locality[0]}</p><p lang="en">{place.en} · {locality[1]}</p>
+    <p>{arrivalFromTown[0]}</p><p lang="en">{arrivalFromTown[1]}</p>
+    <a class="button" href={place.map}>{place.si} සිතියම <span lang="en">Map of {place.en} ↗</span></a>
+  </VisitSection>
+
+  <VisitSection id="faq" si="නිතර අසන ප්‍රශ්න" en="Frequently asked questions" tinted>
+    {faq.map(([qSi, qEn, aSi, aEn]) => (
+      <details class="faq"><summary>{qSi}<span lang="en">{qEn}</span></summary><p>{aSi}</p><p lang="en">{aEn}</p></details>
+    ))}
+  </VisitSection>
+
+  <VisitSection id="more" si="අවට ස්ථාන" en="More places in the area">
+    <ul class="list-disc pl-6">
+      {related.map((other) => <li><a href={other.href}>{other.si} · <span lang="en">{other.en}</span></a></li>)}
+      <li><a href={`/nearby/#${place.district}`}>තවත් ස්ථාන / <span lang="en">More in {districtEn}</span></a></li>
+    </ul>
+    <h3 class="mt-8">මූලාශ්‍ර <span lang="en">Visitor and heritage resources</span></h3>
+    <ul class="source-list">
+      {guide.source && guide.source !== source && <li><a href={guide.source}>ස්ථානය පිළිබඳ වැඩිදුර කියවීම / Further reading about this site ↗</a></li>}
+      <li><a href={source}>{source === tourism ? 'ශ්‍රී ලංකා සංචාරක මණ්ඩලය / Sri Lanka Tourism' : source === museumNotice ? 'පුරාවිද්‍යා දෙපාර්තමේන්තුව / Department of Archaeology' : 'මධ්‍යම සංස්කෘතික අරමුදල / Central Cultural Fund'}</a></li>
+      <li><a href={unesco}>යුනෙස්කෝ ලෝක උරුමය / UNESCO Sacred City of Anuradhapura</a></li>
+    </ul>
+  </VisitSection>
 </NearbyLayout>
