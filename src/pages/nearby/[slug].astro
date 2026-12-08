@@ -1,5 +1,7 @@
 ---
 import NearbyLayout from '../../components/NearbyLayout.astro';
+import SacredWalkLink from '../../components/SacredWalkLink.astro';
+import { sacredWalkStops } from '../../data/sacred-city-walk';
 import { districts, places, ratingAccessDate } from '../../data/nearby';
 import type { Place } from '../../data/nearby';
 
@@ -8,6 +10,7 @@ export function getStaticPaths() {
 }
 
 const { place } = Astro.props as { place: Place };
+const walkStop = sacredWalkStops.find((stop) => stop.slug === place.slug);
 const [districtSi, districtEn] = districts[place.district];
 const connections = places.filter((other) => other.district === place.district && other.slug !== place.slug);
 const routePartners: Record<string, string[]> = {
@@ -134,6 +137,7 @@ const schema = [
         {place.slug === 'anuradhapura-archaeological-museum' && (
           <div class="notice"><p>{open[0]}</p><p lang="en">{open[1]}</p><a href={museumNotice}>වසා දැමීමේ නිවේදනය / Closure notice ↗</a></div>
         )}
+        {walkStop && <SacredWalkLink stop={walkStop.slug} />}
         <h3>කළමනාකරණය හා ප්‍රවේශ උපදෙස් <span lang="en">Management and access</span></h3>
         <p>{authority[0]}</p><p lang="en">{authority[1]}</p>
         {place.type === 'ruins' && <a href={archaeology}>පුරාවිද්‍යා දෙපාර්තමේන්තුව / Department of Archaeology ↗</a>}

@@ -1,0 +1,11 @@
+---
+import { sacredWalkPath } from '../data/sacred-city-walk';
+
+interface Props {
+  stop?: string;
+}
+
+const { stop } = Astro.props;
+const href = stop ? `${sacredWalkPath}#${stop}` : sacredWalkPath;
+---
+<p><a href={href}>පූජා නගරයේ අර්ධ දින පා ගමන <span lang="en">Sacred City half-day walk</span></a></p>
