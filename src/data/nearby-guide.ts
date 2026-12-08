@@ -33,7 +33,7 @@ export const guides: Record<string, Guide> = {
     photo: ['මළුවේ පසෙකින් සුදු සෑය සහ පැහැදිලි අහස එකට ගන්න. පූජා මාර්ගයෙන් ඉවත් වී සිටින්න.', 'Use the side of the court to place the dome against open sky while keeping the worship route clear.'],
   },
   isurumuniya: {
-    context: ['පර්වතය හා පොකුණ එක් කරන ඉසුරුමුණියේ ගල් කැටයම් ජලය අසල සිට කියවිය හැකිය. පෙම් යුවළේ මූර්තිය වෙනම ප්‍රදර්ශනයේ බලන්න.', 'Isurumuniya combines rock, water and sculpture. The carvings around the pond can be read in their landscape, while the Lovers sculpture is displayed separately.'],
+    context: ['ඉසුරුමුණියේ පර්වතය, පොකුණ සහ මූර්ති එකට දැකිය හැකිය. පොකුණ අසල කැටයම් එම පරිසරය තුළම නරඹන්න. පෙම් යුවළේ මූර්තිය වෙනම ප්‍රදර්ශනයේ බලන්න.', 'Isurumuniya combines rock, water and sculpture. The carvings around the pond can be read in their landscape, while the Lovers sculpture is displayed separately.'],
     arrival: ['තිසා වැව අසල ඉසුරුමුණි විහාර පිවිසුමට යන්න. පොකුණ මුලින් බලා පියගැට සඳහා වෙනම කාලය තබන්න.', 'Use the Isurumuniya entrance near Tissa Wewa. Start at the pond and budget extra time for the steps.'],
     photo: ['පොකුණේ ඉවුරෙන් ජල තලය සහ පර්වතය එකම රාමුවකට ගන්න. මූර්ති ශාලාවේ දැන්වීම් පිළිපදින්න.', 'Frame the rock above the water from the pond edge. Follow the posted photography rules in the sculpture display.'],
   },

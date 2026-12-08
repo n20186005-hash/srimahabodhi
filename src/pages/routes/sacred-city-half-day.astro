@@ -29,11 +29,11 @@ const schema = [{
     <img src={photo.url} width="960" height="720" alt="අනුරාධපුර රුවන්වැලි සෑය" fetchpriority="high" />
     <div class="hero-shade"></div>
     <div class="container hero-copy">
-      <p class="eyebrow">අනුරාධපුර · Anuradhapura</p>
-      <h1>පූජා නගරයේ අර්ධ දින පා ගමන <span lang="en">Anuradhapura Sacred City Half-Day Walk</span></h1>
+      <p class="eyebrow">අනුරාධපුර · <span lang="en" class="inline">Anuradhapura</span></p>
+      <h1>අනුරාධපුර පූජා නගරයේ අර්ධ දින පා ගමන <span lang="en">Anuradhapura Sacred City Half-Day Walk</span></h1>
       <p>ජය ශ්‍රී මහා බෝධියෙන් අරඹා ලෝවාමහාපාය හා රුවන්වැලි සෑය හරහා ථූපාරාමයෙන් අවසන් කරන්න. නැවතුම් සහ කෙටි විවේක ඇතුළුව පැය 2–3ක් වෙන් කරන්න.</p>
       <p lang="en">Start at Jaya Sri Maha Bodhi, pass the Brazen Palace and Ruwanwelisaya, and finish at Thuparamaya. Allow 2–3 hours including the stops and short breaks.</p>
-      <div class="actions"><a class="button" href={sacredWalkMap}>පා ගමනේ සිතියම / Walking directions ↗</a></div>
+      <div class="actions"><a class="button" href={sacredWalkMap}>පා ගමනේ සිතියම / <span lang="en" class="inline">Walking directions ↗</span></a></div>
     </div>
   </section>
   <section class="section" id="plan">
@@ -57,14 +57,14 @@ const schema = [{
         {sacredWalkStops.map((stop) => (
           <li id={stop.slug} class="card panel mb-6">
             <h3>{stop.si} <span lang="en">{stop.en}</span></h3>
-            <p><strong>විනාඩි {stop.minutes} / {stop.minutes} minutes</strong></p>
+            <p><strong>විනාඩි {stop.minutes} / <span lang="en" class="inline">{stop.minutes} minutes</span></strong></p>
             <p>{stop.accessSi}</p><p lang="en">{stop.accessEn}</p>
             <p>{stop.visitSi}</p><p lang="en">{stop.visitEn}</p>
-            <a href={stop.href}>ස්ථාන මාර්ගෝපදේශය / Site guide</a> · <a href={stop.map}>ස්ථාන සිතියම / Stop map ↗</a>
+            <a href={stop.href}>ස්ථාන මාර්ගෝපදේශය / <span lang="en" class="inline">Site guide</span></a> · <a href={stop.map}>ස්ථාන සිතියම / <span lang="en" class="inline">Stop map ↗</span></a>
           </li>
         ))}
       </ol>
-      <p><a href="https://www.srilanka.travel/buddhist-places/attractions">ශ්‍රී ලංකා සංචාරක තොරතුරු / Sri Lanka Tourism: Buddhist sites ↗</a></p>
+      <p><a href="https://www.srilanka.travel/buddhist-places/attractions">ශ්‍රී ලංකාවේ බෞද්ධ ස්ථාන / <span lang="en" class="inline">Sri Lanka Tourism: Buddhist sites ↗</span></a></p>
     </div>
   </section>
 </NearbyLayout>

@@ -38,7 +38,7 @@ const structuredData = JSON.stringify({ '@context': 'https://schema.org', '@grap
   <script is:inline>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-HXM22WWPKP');</script>
 </head>
 <body id="top">
-  <a class="skip-link" href="#main">ප්‍රධාන අන්තර්ගතය / Skip to content</a>
+  <a class="skip-link" href="#main">ප්‍රධාන අන්තර්ගතය / <span lang="en" class="inline">Skip to content</span></a>
   <header class="site-header">
     <div class="container header-inner">
       <a href="/" class="brand">ජය ශ්‍රී මහා බෝධිය <span lang="en">Independent visitor guide</span></a>
@@ -50,8 +50,12 @@ const structuredData = JSON.stringify({ '@context': 'https://schema.org', '@grap
     <div class="container">
       <p>ස්වාධීන, ලාභ නොලබන සංචාරක හා අධ්‍යාපනික තොරතුරු මාර්ගෝපදේශයකි. නිල පරිශ්‍ර වෙබ් අඩවියක් නොවේ.</p>
       <p lang="en">Independent nonprofit tourism and educational information guide. Not the official temple website.</p>
-      <a href="/#sources">මූලාශ්‍ර / Sources</a> · <a href="/#privacy">පෞද්ගලිකත්වය / Privacy</a> · <a href="#top">ඉහළට / Back to top</a>
+      <a href="/#sources">මූලාශ්‍ර / <span lang="en" class="inline">Sources</span></a> · <a href="/#privacy">පෞද්ගලිකත්වය / <span lang="en" class="inline">Privacy</span></a> · <a href="#top">ඉහළට / <span lang="en" class="inline">Back to top</span></a>
     </div>
   </footer>
 </body>
 </html>
+
+<style>
+  :global(span.inline[lang="en"]) { display: inline; }
+</style>
