@@ -1,6 +1,6 @@
 # Jaya Sri Maha Bodhi independent visitor guide
 
-A nonprofit tourism and educational information guide in Sinhala and English. It is independent of the temple, government tourism authorities and UNESCO, and does not sell tickets.
+An independent tourism and educational information guide in Sinhala and English. It is independent of the temple, government tourism authorities and UNESCO, and does not sell tickets.
 
 ## Existing static architecture
 
@@ -24,9 +24,9 @@ The historical successful Cloudflare build used Bun 1.2.15 for automatic depende
 - UNESCO and Sri Lanka Tourism support the historical context, not a current temple tariff or daily timetable.
 - The dated Google Maps rating/count is attributed visibly and is not used as guide-collected review schema. No user review text is republished.
 - Current official temple hours, admission, facilities and step-free routes remain unverified. The page explains what to confirm and distinguishes CCF archaeological tickets from temple admission.
-- Weather is fetched by the browser from Open-Meteo. The static HTML contains no current/forecast numbers. Failure, malformed or stale data stays unavailable; no climate normals generate fake current values or future dates. Source/model and retrieval times are shown. Weather does not establish access or closure.
+- The weather section links to forecasts from Sri Lanka’s Department of Meteorology. The guide makes no automatic weather requests. Weather does not establish access or closure.
 - The replacement service worker retires legacy page/weather caches and does not intercept network requests.
-- Existing automatic Google Analytics is retained. Public privacy text describes its actual behavior, Cloudflare hosting and direct Open-Meteo requests. Maps is an external link, not an embedded third-party request at page load.
+- Existing automatic Google Analytics is retained. Public privacy text describes its actual behavior, Cloudflare hosting and the external forecast link. Maps is an external link, not an embedded third-party request at page load.
 - Exact photo sources, authors, licenses and modification notices are in [CREDITS.md](CREDITS.md) and alongside each visible photograph.
 
 `dist/` is intentionally ignored and reproduced by the build. Source, output, Worker HTTP and visual acceptance are separate checks. Local success is not a claim that a release was deployed or verified in production.
